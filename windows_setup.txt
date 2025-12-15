@@ -1,0 +1,115 @@
+@echo off
+REM Movie Booking System - Windows Setup Script
+
+echo ========================================
+echo 🎬 CineMatch - Automated Setup
+echo ========================================
+echo.
+
+REM Check Python installation
+echo Checking Python installation...
+python --version >nul 2>&1
+if errorlevel 1 (
+    echo ❌ Python is not installed or not in PATH
+    echo Please install Python 3.8+ from python.org
+    pause
+    exit /b 1
+)
+
+for /f "tokens=*" %%i in ('python --version') do set PYTHON_VERSION=%%i
+echo ✅ Found %PYTHON_VERSION%
+echo.
+
+REM Create virtual environment
+echo 📦 Creating virtual environment...
+python -m venv venv
+if errorlevel 1 (
+    echo ❌ Failed to create virtual environment
+    pause
+    exit /b 1
+)
+echo ✅ Virtual environment created
+echo.
+
+REM Activate virtual environment
+echo Activating virtual environment...
+call venv\Scripts\activate.bat
+
+REM Upgrade pip
+echo 📥 Upgrading pip...
+python -m pip install --upgrade pip --quiet
+
+REM Install dependencies
+echo 📥 Installing dependencies...
+echo This may take a few minutes...
+pip install streamlit==1.31.0 --quiet
+pip install pandas==2.1.4 --quiet
+pip install numpy==1.26.3 --quiet
+pip install scikit-learn==1.4.0 --quiet
+pip install requests==2.31.0 --quiet
+pip install python-dotenv==1.0.0 --quiet
+
+echo ✅ All dependencies installed!
+echo.
+
+REM Create .env file
+echo 🔑 Setting up environment variables...
+if not exist .env (
+    (
+        echo # TMDB API Configuration
+        echo TMDB_API_KEY=your_tmdb_api_key_here
+        echo.
+        echo # Email Configuration ^(Optional^)
+        echo SENDER_EMAIL=your_email@gmail.com
+        echo SENDER_PASSWORD=your_app_password_here
+    ) > .env
+    echo ✅ Created .env file
+    echo ⚠️  Please edit .env and add your TMDB API key!
+) else (
+    echo ⚠️  .env file already exists, skipping...
+)
+echo.
+
+REM Create .gitignore
+echo 📝 Creating .gitignore...
+(
+    echo venv/
+    echo __pycache__/
+    echo *.pyc
+    echo .env
+    echo bookings.db
+    echo .DS_Store
+    echo *.sqlite
+    echo *.log
+) > .gitignore
+echo ✅ Created .gitignore
+echo.
+
+REM Test imports
+echo 🧪 Testing Python imports...
+python -c "import streamlit; import pandas; import numpy; import sklearn; print('✅ All imports successful!')"
+if errorlevel 1 (
+    echo ❌ Import test failed
+    pause
+    exit /b 1
+)
+echo.
+
+REM Final instructions
+echo ========================================
+echo ✅ Setup Complete!
+echo ========================================
+echo.
+echo 📝 Next Steps:
+echo.
+echo 1. Edit .env file and add your TMDB API key
+echo    Get it from: https://www.themoviedb.org/settings/api
+echo.
+echo 2. Run the app:
+echo    streamlit run app.py
+echo.
+echo 3. Open browser at: http://localhost:8501
+echo.
+echo 🚀 Happy coding!
+echo.
+pause
